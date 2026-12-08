@@ -1,0 +1,6 @@
+/target
+.kharness/
+*.exe
+Planning.md
+.env
+.env.*

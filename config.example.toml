@@ -1,0 +1,123 @@
+# Copy this file to:
+#   Windows: %APPDATA%\kharness\config.toml
+#   Linux/macOS: ~/.config/kharness/config.toml
+#   Or per-project: .kharness.toml (in your repo root)
+
+default_profile = "openai-sub"
+
+[ui]
+theme = "violet" # violet | cyan | emerald | amber | rose | mono
+
+[agent]
+system_prompt = "Sos un asistente técnico conciso y directo."
+# system_prompt_file = "./prompts/system.md"
+max_steps = 12
+max_context_tokens = 16000
+max_output_tokens = 2048
+minimal_context = true
+prune_tool_outputs = true
+keep_recent_tool_outputs = 2
+compact_threshold_pct = 75
+compact_keep_recent = 4
+stream = true
+
+# --- Providers ---
+
+# Uses each user's local `codex login` (ChatGPT subscription). No keys stored here.
+[providers.openai_sub]
+kind = "codex_cli"
+binary = "codex"
+sandbox = "read-only"
+timeout_secs = 180
+
+# Ollama / LM Studio / vLLM (already running locally)
+[providers.local_ollama]
+kind = "openai_compat"
+base_url = "http://127.0.0.1:11434/v1"
+timeout_secs = 120
+
+# llama-server (auto-started on demand if not already running on port 8080)
+[providers.local_llama_server]
+kind = "openai_compat"
+base_url = "http://127.0.0.1:8080/v1"
+timeout_secs = 180
+server_startup_timeout_secs = 90
+server_command = [
+  "llama-server",
+  "-m",
+  "/path/to/your-model.gguf",
+  "--host",
+  "127.0.0.1",
+  "--port",
+  "8080",
+  "-c",
+  "19000",
+  "-ngl",
+  "99",
+  "--alias",
+  "local-model",
+  "--jinja",
+]
+
+# OpenAI API (reads key from environment variable)
+[providers.openai_api]
+kind = "openai_compat"
+base_url = "https://api.openai.com/v1"
+api_key_env = "OPENAI_API_KEY"
+timeout_secs = 60
+
+# Anthropic Claude API (reads key from environment variable)
+[providers.anthropic_api]
+kind = "anthropic"
+base_url = "https://api.anthropic.com"
+api_key_env = "ANTHROPIC_API_KEY"
+timeout_secs = 60
+
+# --- Built-in & Custom Tools ---
+
+[tools]
+enabled = ["read", "edit", "search", "exec", "web_search", "web_fetch"]
+confirm_exec = true
+exec_timeout_secs = 30
+max_output_bytes = 4096
+default_read_lines = 120
+default_search_results = 20
+strip_ansi = true
+
+[[tools.custom]]
+name = "git_status"
+description = "Show concise git working tree status"
+command = ["git", "status", "--short"]
+confirm = false
+mutates = false
+
+# --- Profiles ---
+
+[profiles.openai-sub]
+provider = "openai_sub"
+
+[profiles.local-ollama]
+provider = "local_ollama"
+model = "qwen2.5-coder:7b"
+temperature = 0.2
+max_context_tokens = 16000
+max_output_tokens = 2048
+sandbox = "workspace-write"
+
+[profiles.local-llama-server]
+provider = "local_llama_server"
+model = "local-model"
+temperature = 0.2
+max_context_tokens = 16000
+max_output_tokens = 2048
+sandbox = "workspace-write"
+
+[profiles.openai-api]
+provider = "openai_api"
+model = "gpt-4.1-mini"
+temperature = 0.2
+
+[profiles.anthropic]
+provider = "anthropic_api"
+model = "claude-sonnet-4-5"
+temperature = 0.2

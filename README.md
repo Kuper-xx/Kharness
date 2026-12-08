@@ -1,4 +1,4 @@
-# kharness
+# Kharness
 
 Minimalist, fast, low-resource AI agent harness written in Rust — built for **low context usage** (fits comfortably inside ~19k-token local models) while keeping startup ~11 ms, idle RAM ~5 MB, and binary size ~4.2 MB.
 
